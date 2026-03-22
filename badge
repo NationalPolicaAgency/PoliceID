@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>デジタル警察手帳 — コンセプトモデル | 警察庁</title>
+
+  <style>
+    /* =============================================
+       CSS変数 / カラーパレット
+    ============================================= */
+    :root {
+      --navy:       #003366;
+      --navy-dark:  #002244;
+      --gold:       #c8a84b;
+      --gold-light: #e0c472;
+      --white:      #ffffff;
+      --off-white:  #f5f6f8;
+      --light-gray: #e8eaed;
+      --mid-gray:   #9aa0a6;
+      --text-dark:  #1a1a2e;
+      --text-body:  #2c3e50;
+      --shadow-sm:  0 1px 3px rgba(0,0,0,0.10);
+      --shadow-md:  0 4px 12px rgba(0,0,0,0.13);
+      --shadow-lg:  0 8px 24px rgba(0,0,0,0.18);
+      --radius-sm:  3px;
+      --radius-md:  5px;
+    }
+
+    /* =============================================
+       リセット / ベース
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Meiryo', sans-serif;
+      background: var(--off-white);
+      color: var(--text-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =============================================
+       ヘッダー
+    ============================================= */
+    .site-header {
+      background: var(--navy);
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      height: 70px;
+    }
+
+    /* ロゴリンク全体 */
+    .header-logo-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: opacity 0.15s;
+    }
+    .header-logo-link:hover,
+    .header-logo-link:focus  { opacity: 0.82; outline: 2px solid var(--gold-light); outline-offset: 3px; }
+
+    .header-titles { line-height: 1.25; }
+    .title-ja {
+      font-family: 'Hiragino Mincho ProN', 'Yu Mincho', '游明朝', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--white);
+    }
+    .title-en {
+      font-size: 0.67rem;
+      letter-spacing: 0.09em;
+      color: var(--gold-light);
+      margin-top: 3px;
+    }
+
+    /* =============================================
+       パンくずリスト
+    ============================================= */
+    .breadcrumb {
+      background: var(--light-gray);
+      border-bottom: 1px solid #d0d5dc;
+      padding: 6px 32px;
+      font-size: 0.73rem;
+      color: var(--mid-gray);
+    }
+    .breadcrumb-inner { max-width: 1080px; margin: 0 auto; }
+    .breadcrumb a { color: var(--navy); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb .sep { margin: 0 6px; }
+
+    /* =============================================
+       メイン
+    ============================================= */
+    .main-wrap {
+      flex: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 36px 32px 52px;
+    }
+
+    /* ページタイトル */
+    .page-heading {
+      border-left: 4px solid var(--navy);
+      padding-left: 12px;
+      margin-bottom: 32px;
+    }
+    .page-heading h1 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.04em;
+    }
+    .page-heading p {
+      font-size: 0.77rem;
+      color: var(--mid-gray);
+      margin-top: 4px;
+    }
+
+    /* =============================================
+       2カラムレイアウト
+    ============================================= */
+    .badge-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* =============================================
+       証票カード
+    ============================================= */
+    .badge-card {
+      background: var(--white);
+      border: 1px solid #c4c9d4;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: box-shadow 0.25s, transform 0.25s;
+      animation: cardReveal 0.55s cubic-bezier(0.23, 1, 0.32, 1) both;
+    }
+    .badge-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    /* カードヘッダー帯 */
+    .card-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-header-left { display: flex; align-items: center; gap: 11px; }
+    .card-header-icon {
+      width: 33px; height: 33px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-header-title {
+      font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+    }
+    .card-header-title small {
+      display: block;
+      font-family: 'Hiragino Kaku Gothic ProN', sans-serif;
+      font-size: 0.61rem;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+      margin-top: 2px;
+    }
+    .card-style {
+      font-size: 0.61rem;
+      color: rgba(255,255,255,0.38);
+      letter-spacing: 0.05em;
+    }
+
+    /* カード本体 */
+    .card-body {
+      padding: 28px 24px 22px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    /* 顔写真 */
+    .photo-area { flex-shrink: 0; width: 112px; text-align: center; }
+    .photo-frame {
+      width: 112px; height: 144px;
+      border: 1px solid #b0b8c8;
+      background: #dde2ec;
+      position: relative;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .photo-frame img#officerPhoto {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .photo-placeholder {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 5px;
+      color: var(--mid-gray);
+      font-size: 0.65rem;
+      text-align: center;
+    }
+    .photo-label {
+      margin-top: 5px;
+      font-size: 0.62rem;
+      color: var(--mid-gray);
+      letter-spacing: 0.05em;
+    }
+
+    /* 情報フィールド */
+    .info-fields { flex: 1; min-width: 0; }
+    .field-row {
+      display: flex;
+      border-bottom: 1px solid var(--light-gray);
+      padding: 10px 0;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .field-row:last-child { border-bottom: none; }
+    .field-label {
+      font-size: 0.7rem;
+      color: var(--mid-gray);
+      width: 78px;
+      flex-shrink: 0;
+      letter-spacing: 0.04em;
+    }
+    .field-value {
+      font-size: 1rem;
+      color: var(--text-dark);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .field-value.rank   { color: var(--navy); font-weight: 700; }
+    .field-value.id-num { font-size: 0.9rem; letter-spacing: 0.08em; }
+
+    /* カードフッター */
+    .card-footer {
+      padding: 9px 22px;
+      background: var(--navy-dark);
+      display: flex;
+      justify-content: space-between;
+    }
+    .card-footer-text {
+      font-size: 0.62rem;
+      color: rgba(255,255,255,0.38);
+      letter-spacing: 0.04em;
+    }
+
+    /* =============================================
+       サイドパネル
+    ============================================= */
+    .side-panel { display: flex; flex-direction: column; gap: 22px; }
+
+    /* エンブレムパネル */
+    .emblem-panel {
+      background: var(--white);
+      border: 1px solid #c4c9d4;
+      border-radius: var(--radius-md);
+      padding: 30px 20px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .emblem-img-wrap {
+      width: 120px; height: 120px;
+      margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    /* 実際の画像（後から貼り付け） */
+    #emblemImage {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+    .emblem-panel h2 {
+      font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+      font-size: 1rem;
+      color: var(--navy);
+      letter-spacing: 0.14em;
+      margin-bottom: 4px;
+    }
+    .emblem-panel .en { font-size: 0.67rem; color: var(--mid-gray); letter-spacing: 0.08em; }
+    .emblem-panel .addr {
+      margin-top: 8px;
+      font-size: 0.63rem;
+      color: #b0b8c4;
+    }
+
+    /* 注意書きパネル */
+    .info-panel {
+      background: var(--white);
+      border: 1px solid #c4c9d4;
+      border-left: 3px solid var(--navy);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+    .info-panel h3 {
+      font-size: 0.77rem;
+      color: var(--navy);
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+    .info-panel ul { list-style: none; }
+    .info-panel li {
+      font-size: 0.72rem;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--light-gray);
+      display: flex;
+      gap: 6px;
+      line-height: 1.55;
+    }
+    .info-panel li:last-child { border-bottom: none; }
+    .info-panel li::before { content: '▸'; color: var(--navy); flex-shrink: 0; }
+
+    /* =============================================
+       フッター
+    ============================================= */
+    .site-footer {
+      background: var(--navy-dark);
+      border-top: 2px solid var(--gold);
+      padding: 16px 32px;
+    }
+    .footer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.42);
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--white); text-decoration: underline; }
+
+    /* デモ表記（目立たせすぎない・控えめ） */
+    .footer-demo-note {
+      font-size: 0.63rem;
+      color: rgba(255,255,255,0.28);
+      letter-spacing: 0.04em;
+    }
+
+    /* =============================================
+       アニメーション
+    ============================================= */
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =============================================
+       レスポンシブ
+    ============================================= */
+    @media (max-width: 760px) {
+      .badge-layout { grid-template-columns: 1fr; }
+      .side-panel { flex-direction: row; flex-wrap: wrap; }
+      .emblem-panel, .info-panel { flex: 1 1 200px; }
+      .card-body { flex-direction: column; align-items: center; }
+      .info-fields { width: 100%; }
+    }
+    @media (max-width: 520px) {
+      .header-inner { padding: 0 16px; }
+      .breadcrumb   { padding: 6px 16px; }
+      .main-wrap    { padding: 22px 16px 40px; }
+      .site-footer  { padding: 14px 16px; }
+      .title-ja     { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- =============================================
+     ヘッダー
+============================================= -->
+<header class="site-header" role="banner">
+  <div class="header-inner">
+    <!--
+      ロゴ全体がリンク。
+      クリックで警察庁公式サイトへ遷移。
+    -->
+    <a class="header-logo-link"
+       href="https://www.npa.go.jp/index.html"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="警察庁 公式ホームページへ（外部サイト）">
+      
+      <div class="header-titles">
+        <div class="title-ja">警察庁</div>
+        <div class="title-en">National Police Agency</div>
+      </div>
+    </a>
+  </div>
+</header>
+
+<!-- パンくずリスト -->
+<div class="breadcrumb" role="navigation" aria-label="パンくずリスト">
+  <div class="breadcrumb-inner">
+    <a href="https://www.npa.go.jp/index.html" target="_blank" rel="noopener noreferrer">トップ</a>
+    <span class="sep" aria-hidden="true">›</span>
+    <a href="#">組織・制度</a>
+    <span class="sep" aria-hidden="true">›</span>
+    デジタル警察手帳
+  </div>
+</div>
+
+<!-- =============================================
+     メインコンテンツ
+============================================= -->
+<main class="main-wrap" role="main">
+
+  <div class="page-heading">
+    <h1>デジタル警察官身分証明書</h1>
+    <p>Digital Police Identification Display System</p>
+  </div>
+
+  <div class="badge-layout">
+
+    <!-- ========== 証票カード ========== -->
+    <div class="badge-card" role="region" aria-label="デジタル警察官身分証明書">
+
+      <!-- カードヘッダー帯 -->
+      <div class="card-header">
+        <div class="card-header-left">
+          </div>
+          <div class="card-header-title">
+            警察手帳
+            <small>POLICE IDENTIFICATION CARD</small>
+          </div>
+        </div>
+        <span class="card-style" aria-hidden="true">様式第3号</span>
+      </div>
+
+      <!-- カード本体 -->
+      <div class="card-body">
+
+        <!-- 顔写真エリア -->
+        <div class="photo-area">
+          <!--
+            ★ 顔写真の貼り付け方 ★
+            下の <img> の src に画像パスを設定してください。
+            例: src="./photo.jpg"
+                src="data:image/jpeg;base64,/9j/..."
+            設定すると自動でプレースホルダーが非表示になります。
+          -->
+          <div class="photo-frame" aria-label="顔写真">
+            <img id="officerPhoto" src="" alt="職員顔写真" />
+            <div class="photo-placeholder" id="photoPlaceholder">
+              <svg width="42" height="42" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+                <circle cx="22" cy="15" r="9" fill="#9aa0a6"/>
+                <path d="M4 42c0-9.9 8.1-18 18-18s18 8.1 18 18" fill="#9aa0a6"/>
+              </svg>
+              <span>写真を<br>貼り付け</span>
+            </div>
+          </div>
+          <p class="photo-label">PHOTOGRAPH</p>
+        </div>
+
+        <!-- 情報フィールド -->
+        <dl class="info-fields">
+          <div class="field-row">
+            <dt class="field-label">氏　　名</dt>
+            <dd class="field-value">竹内 耕太</dd>
+          </div>
+          <div class="field-row">
+            <dt class="field-label">階　　級</dt>
+            <dd class="field-value rank">警部補</dd>
+          </div>
+          <div class="field-row">
+            <dt class="field-label">所　　属</dt>
+            <dd class="field-value" style="font-size:0.92rem;">警察庁　警備局</dd>
+          </div>
+          <div class="field-row">
+            <dt class="field-label">職員番号</dt>
+            <dd class="field-value id-num">第 48372 号</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- カードフッター -->
+      <div class="card-footer" aria-hidden="true">
+        <span class="card-footer-text">発行日：令和6年4月1日</span>
+        <span class="card-footer-text">警察庁長官室　証票発行係</span>
+      </div>
+    </div><!-- /.badge-card -->
+
+    <!-- ========== サイドパネル ========== -->
+    <aside class="side-panel" role="complementary" aria-label="補足情報">
+
+      <!-- 警察庁エンブレム -->
+      <div class="emblem-panel">
+        <!--
+          ★ エンブレム画像の貼り付け方 ★
+          #emblemImage の src に画像パスを設定してください。
+          設定するとSVGフォールバックが自動で非表示になります。
+        -->
+        <div class="emblem-img-wrap">
+          <img id="emblemImage" src="" alt="警察庁エンブレム" />
+          <!-- 画像未設定時のSVGフォールバック -->
+          <svg id="emblemFallback"
+               width="120" height="120" viewBox="0 0 120 120" fill="none"
+               xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="60" cy="60" r="56" fill="none" stroke="#003366" stroke-width="1.8"/>
+            <circle cx="60" cy="60" r="40" fill="none" stroke="#003366" stroke-width="1.1"/>
+            <circle cx="60" cy="60" r="22" fill="none" stroke="#003366" stroke-width="0.9"/>
+            <g fill="#003366" opacity="0.85">
+              <ellipse cx="60" cy="22"   rx="5.5" ry="14"/>
+              <ellipse cx="60" cy="98"   rx="5.5" ry="14" transform="rotate(180 60 60)"/>
+              <ellipse cx="22" cy="60"   rx="14"  ry="5.5"/>
+              <ellipse cx="98" cy="60"   rx="14"  ry="5.5"/>
+              <ellipse cx="33.5" cy="33.5" rx="5.5" ry="14" transform="rotate(-45 33.5 33.5)"/>
+              <ellipse cx="86.5" cy="33.5" rx="5.5" ry="14" transform="rotate(45  86.5 33.5)"/>
+              <ellipse cx="33.5" cy="86.5" rx="5.5" ry="14" transform="rotate(45  33.5 86.5)"/>
+              <ellipse cx="86.5" cy="86.5" rx="5.5" ry="14" transform="rotate(-45 86.5 86.5)"/>
+            </g>
+            <g fill="#003366" opacity="0.38">
+              <ellipse cx="60" cy="17" rx="3.5" ry="10" transform="rotate(22.5  60 60)"/>
+              <ellipse cx="60" cy="17" rx="3.5" ry="10" transform="rotate(67.5  60 60)"/>
+              <ellipse cx="60" cy="17" rx="3.5" ry="10" transform="rotate(112.5 60 60)"/>
+              <ellipse cx="60" cy="17" rx="3.5" ry="10" transform="rotate(157.5 60 60)"/>
+              <ellipse cx="60" cy="17" rx="3.5" ry="10" transform="rotate(202.5 60 60)"/>
+              <ellipse cx="60" cy="17" rx="3.5" ry="10" transform="rotate(247.5 60 60)"/>
+              <ellipse cx="60" cy="17" rx="3.5" ry="10" transform="rotate(292.5 60 60)"/>
+              <ellipse cx="60" cy="17" rx="3.5" ry="10" transform="rotate(337.5 60 60)"/>
+            </g>
+            <circle cx="60" cy="60" r="13" fill="#003366"/>
+            <circle cx="60" cy="60" r="8"  fill="white"/>
+            <circle cx="60" cy="60" r="4.5" fill="#003366"/>
+          </svg>
+        </div>
+        <h2>警察庁</h2>
+        <p class="en">National Police Agency</p>
+        <p class="addr">〒100-8974 東京都千代田区霞が関2-1-2</p>
+      </div>
+
+    </aside>
+  </div>
+</main>
+
+<!-- =============================================
+     フッター
+============================================= -->
+<footer class="site-footer" role="contentinfo">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="#">プライバシーポリシー</a>
+      <a href="#">利用規約</a>
+      <a href="#">アクセシビリティ</a>
+      <a href="#">お問い合わせ</a>
+    </div>
+    <!-- デモ表記（控えめ） -->
+    <span class="footer-demo-note">これはデモです</span>
+  </div>
+</footer>
+
+<!-- =============================================
+     JavaScript
+============================================= -->
+<script>
+  /* --------------------------------------------------
+     顔写真の表示制御
+     officerPhoto に src が設定されたら placeholder を隠す
+  -------------------------------------------------- */
+  const officerPhoto     = document.getElementById('officerPhoto');
+  const photoPlaceholder = document.getElementById('photoPlaceholder');
+
+  officerPhoto.addEventListener('load', () => {
+    if (officerPhoto.naturalWidth > 0) {
+      officerPhoto.style.display    = 'block';
+      photoPlaceholder.style.display = 'none';
+    }
+  });
+  officerPhoto.addEventListener('error', () => {
+    officerPhoto.style.display     = 'none';
+    photoPlaceholder.style.display = 'flex';
+  });
+
+  /* --------------------------------------------------
+     エンブレム画像の表示制御
+     emblemImage に src が設定されたら SVG フォールバックを隠す
+  -------------------------------------------------- */
+  const emblemImage    = document.getElementById('emblemImage');
+  const emblemFallback = document.getElementById('emblemFallback');
+
+  emblemImage.addEventListener('load', () => {
+    if (emblemImage.naturalWidth > 0) {
+      emblemImage.style.display    = 'block';
+      emblemFallback.style.display = 'none';
+    }
+  });
+  emblemImage.addEventListener('error', () => {
+    emblemImage.style.display    = 'none';
+    emblemFallback.style.display = 'block';
+  });
+
+  /* --------------------------------------------------
+     サイドパネルの遅延フェードイン
+  -------------------------------------------------- */
+  document.querySelectorAll('.emblem-panel, .info-panel').forEach((el, i) => {
+    el.style.opacity    = '0';
+    el.style.transform  = 'translateY(10px)';
+    el.style.transition =
+      `opacity 0.48s ease ${0.18 + i * 0.14}s,
+       transform 0.48s ease ${0.18 + i * 0.14}s`;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.style.opacity   = '1';
+      el.style.transform = 'translateY(0)';
+    }));
+  });
+</script>
+
+</body>
+</html>
